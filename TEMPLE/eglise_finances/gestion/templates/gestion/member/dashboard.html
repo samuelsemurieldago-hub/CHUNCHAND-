@@ -1,0 +1,193 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Mon Tableau de Bord - Gestion Financière{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+    <h2><i class="bi bi-person-circle"></i> Bienvenue {{ user.first_name }}</h2>
+    <p class="text-muted">Tableau de bord personnel</p>
+</div>
+
+<!-- Infos catégorie -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Catégorie</p>
+                        <p class="h5 mb-3">{{ membre.categorie.nom }}</p>
+                        
+                        <p class="text-muted mb-1">Numéro de membre</p>
+                        <p class="h5 mb-0">{{ membre.numero_membre }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Objectif de cotisation</p>
+                        <p class="h5 mb-3">{{ membre.categorie.montant_objectif|floatformat:0 }} FCFA</p>
+                        
+                        <p class="text-muted mb-1">Fréquence</p>
+                        <p class="h5 mb-0">{{ membre.categorie.frequence }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progression cotisation -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Progression Cotisation</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Progression</span>
+                        <span class="fw-bold">{{ pourcentage|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 35px;">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ pourcentage }}%">
+                            {{ pourcentage|floatformat:1 }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-4 text-center">
+                        <p class="text-muted mb-1">Montant versé</p>
+                        <p class="h5 text-success">{{ total_cotise|floatformat:0 }}</p>
+                        <small class="text-muted">FCFA</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <p class="text-muted mb-1">Objectif</p>
+                        <p class="h5 text-primary">{{ membre.categorie.montant_objectif|floatformat:0 }}</p>
+                        <small class="text-muted">FCFA</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <p class="text-muted mb-1">Solde restant</p>
+                        <p class="h5 text-danger">{{ solde_cotisation|floatformat:0 }}</p>
+                        <small class="text-muted">FCFA</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-download"></i> Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'generer_pdf' %}" class="btn btn-danger w-100 mb-2">
+                    <i class="bi bi-file-earmark-pdf"></i> Télécharger PDF
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Récapitulatif</h5>
+            </div>
+            <div class="card-body small">
+                <p class="mb-2">
+                    <strong>Total versé:</strong><br>
+                    <span class="text-success">{{ total_verse|floatformat:0 }} FCFA</span>
+                </p>
+                <hr>
+                <p class="mb-0">
+                    <strong>Catégorie:</strong><br>
+                    {{ membre.categorie.nom }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Autres opérations -->
+<div class="row">
+    <!-- Dons -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gift"></i> Dons ({{ dons.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% if dons %}
+                    <p class="mb-3"><strong class="text-success">Total dons: {{ total_dons|floatformat:0 }} FCFA</strong></p>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Montant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for don in dons %}
+                                <tr>
+                                    <td>{{ don.date_paiement|date:"d/m/Y" }}</td>
+                                    <td class="text-success">{{ don.montant|floatformat:0 }} FCFA</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucun don enregistré</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Historique cotisations -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-receipt"></i> Historique Cotisations ({{ cotisations.count }})</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Référence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if cotisations %}
+                            {% for cot in cotisations %}
+                            <tr>
+                                <td>{{ cot.date_paiement|date:"d/m/Y" }}</td>
+                                <td class="fw-bold">{{ cot.montant|floatformat:0 }} FCFA</td>
+                                <td>
+                                    {% if cot.statut == 'confirme' %}
+                                    <span class="badge bg-success">Confirmée</span>
+                                    {% elif cot.statut == 'attente' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Refusée</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ cot.reference_transaction|default:"--" }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Aucune cotisation enregistrée</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

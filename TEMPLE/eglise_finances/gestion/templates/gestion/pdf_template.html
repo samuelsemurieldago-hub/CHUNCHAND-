@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Récapitulatif - {{ membre.numero_membre }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a5490 0%, #0d3a66 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            page-break-inside: avoid;
+        }
+        
+        .section-title {
+            background-color: #1a5490;
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #1a5490;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a5490;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745 0%, #ffc107 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+        
+        table thead {
+            background-color: #1a5490;
+            color: white;
+        }
+        
+        table th,
+        table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .stat-box {
+            display: inline-block;
+            width: 23%;
+            margin: 1%;
+            padding: 15px;
+            background-color: #f8f9fa;
+            text-align: center;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-box .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a5490;
+        }
+        
+        .stat-box .label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+        }
+        
+        .page-break {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⛪ Gestion Financière Église</h1>
+        <p>Récapitulatif Financier Personnel</p>
+    </div>
+
+    <!-- Infos membre -->
+    <div class="section">
+        <div class="section-title">INFORMATIONS PERSONNELLES</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Nom complet</div>
+                <div class="info-value">{{ membre.user.get_full_name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Numéro de membre</div>
+                <div class="info-value">{{ membre.numero_membre }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Catégorie</div>
+                <div class="info-value">{{ membre.categorie.nom }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Date d'inscription</div>
+                <div class="info-value">{{ membre.date_inscription|date:"d/m/Y" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progression cotisation -->
+    <div class="section">
+        <div class="section-title">PROGRESSION COTISATION</div>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Objectif</div>
+                <div class="info-value">{{ membre.categorie.montant_objectif|floatformat:0 }} FCFA</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Montant versé</div>
+                <div class="info-value" style="color: #28a745;">{{ total_cotise|floatformat:0 }} FCFA</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Solde restant</div>
+                <div class="info-value" style="color: #dc3545;">{{ solde_cotisation|floatformat:0 }} FCFA</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Pourcentage</div>
+                <div class="info-value">{{ pourcentage|floatformat:1 }}%</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Progression</span>
+                <span>{{ pourcentage|floatformat:1 }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ pourcentage }}%;">
+                    {% if pourcentage > 5 %}{{ pourcentage|floatformat:0 }}%{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Résumé financier -->
+    <div class="section">
+        <div class="section-title">RÉSUMÉ FINANCIER</div>
+        <div class="stat-box">
+            <div class="value">{{ total_cotise|floatformat:0 }}</div>
+            <div class="label">Cotisations (FCFA)</div>
+        </div>
+        <div class="stat-box">
+            <div class="value">{{ total_dons|floatformat:0 }}</div>
+            <div class="label">Dons (FCFA)</div>
+        </div>
+    </div>
+
+    <!-- Historique cotisations -->
+    {% if cotisations %}
+    <div class="section">
+        <div class="section-title">HISTORIQUE DES COTISATIONS</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cot in cotisations %}
+                <tr>
+                    <td>{{ cot.date_paiement|date:"d/m/Y" }}</td>
+                    <td>{{ cot.montant|floatformat:0 }} FCFA</td>
+                    <td>{% if cot.statut == 'confirme' %}✓ Confirmée{% elif cot.statut == 'attente' %}⏳ En attente{% else %}✗ Refusée{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Historique dons -->
+    {% if dons %}
+    <div class="section">
+        <div class="section-title">HISTORIQUE DES DONS</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for don in dons %}
+                <tr>
+                    <td>{{ don.date_paiement|date:"d/m/Y" }}</td>
+                    <td>{{ don.montant|floatformat:0 }} FCFA</td>
+                    <td>{{ don.description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Document généré le {% now "d/m/Y à H:i" %}</p>
+        <p>Ce document est un récapitulatif confidentiel de votre participation financière à l'église.</p>
+    </div>
+</body>
+</html>

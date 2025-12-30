@@ -1,0 +1,51 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Ajouter Don - Gestion Financière{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'detail_membre' membre.pk %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gift"></i> Enregistrer un don</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    <strong>Membre:</strong> {{ membre.user.get_full_name }} ({{ membre.numero_membre }})
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        {% if field.field.widget.input_type == 'hidden' %}
+                            {{ field }}
+                        {% else %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> Enregistrer le don
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

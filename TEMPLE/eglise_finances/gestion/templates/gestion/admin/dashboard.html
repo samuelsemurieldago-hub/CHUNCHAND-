@@ -1,0 +1,203 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Dashboard Admin - Gestion Financière{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Dashboard Administrateur</h2>
+    <p class="text-muted">Vue d'ensemble financière</p>
+</div>
+
+<!-- Alertes -->
+{% if alertes %}
+<div class="row mb-4">
+    {% for alerte in alertes %}
+    <div class="col-12">
+        <div class="alert alert-{{ alerte.type }}">
+            <i class="bi bi-exclamation-triangle"></i> {{ alerte.message }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Statistiques principales -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body stat-card">
+                <div class="stat-value">{{ total_membres }}</div>
+                <div class="stat-label"><i class="bi bi-people"></i> Membres</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body stat-card">
+                <div class="stat-value">{{ total_categories }}</div>
+                <div class="stat-label"><i class="bi bi-tags"></i> Catégories</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body stat-card">
+                <div class="stat-value">{{ cotisations_attente }}</div>
+                <div class="stat-label"><i class="bi bi-hourglass"></i> En attente</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body stat-card">
+                <div class="stat-value">{{ total_dettes|floatformat:0 }}</div>
+                <div class="stat-label"><i class="bi bi-exclamation-circle"></i> Dettes (FCFA)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Récapitulatif financier -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Récapitulatif Financier</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <p class="text-muted mb-2">Cotisations confirmées</p>
+                        <p class="h5">{{ total_cotise|floatformat:0 }} FCFA</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-2">Dons</p>
+                        <p class="h5">{{ total_dons|floatformat:0 }} FCFA</p>
+                    </div>
+                </div>
+                <hr>
+                <p class="text-muted mb-2">Total recettes</p>
+                <p class="h4" style="color: #28a745;">{{ total_recettes|floatformat:0 }} FCFA</p>
+                <hr>
+                <p class="text-muted mb-2">Total dettes</p>
+                <p class="h4" style="color: #dc3545;">{{ total_dettes|floatformat:0 }} FCFA</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Recettes par mois</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top contributeurs et actions -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> Top 10 Contributeurs</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Membre</th>
+                                <th>Total versé</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contrib in top_contributeurs %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'detail_membre' contrib.pk %}">
+                                        {{ contrib.user.get_full_name }}
+                                    </a>
+                                </td>
+                                <td class="text-success">
+                                    <strong>{{ contrib.total_verse|default:0|floatformat:0 }} FCFA</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-tools"></i> Actions Rapides</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'liste_membres' %}" class="btn btn-primary btn-sm w-100 mb-2">
+                    <i class="bi bi-people"></i> Gérer les membres
+                </a>
+                <a href="{% url 'export_excel' %}" class="btn btn-success btn-sm w-100 mb-2">
+                    <i class="bi bi-file-earmark-excel"></i> Exporter en Excel
+                </a>
+                <a href="{% url 'admin:gestion_cotisation_changelist' %}" class="btn btn-info btn-sm w-100 mb-2">
+                    <i class="bi bi-receipt"></i> Cotisations en attente
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        const data = JSON.parse('{{ recettes_par_mois|escapejs }}');
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.mois),
+                datasets: [{
+                    label: 'Recettes (FCFA)',
+                    data: data.map(d => d.montant),
+                    borderColor: '#1a5490',
+                    backgroundColor: 'rgba(26, 84, 144, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#1a5490',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString('fr-FR') + ' FCFA';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

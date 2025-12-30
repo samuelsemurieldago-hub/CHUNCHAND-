@@ -1,0 +1,172 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Détail Membre - Gestion Financière{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'liste_membres' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="row">
+    <!-- Infos membre -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Informations</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Numéro:</strong> {{ membre.numero_membre }}
+                </p>
+                <p class="mb-2">
+                    <strong>Nom:</strong> {{ membre.user.get_full_name }}
+                </p>
+                <p class="mb-2">
+                    <strong>Catégorie:</strong> {{ membre.categorie.nom }}
+                </p>
+                <p class="mb-2">
+                    <strong>Téléphone:</strong> {{ membre.telephone|default:"N/A" }}
+                </p>
+                <p class="mb-2">
+                    <strong>Adresse:</strong> {{ membre.adresse|default:"N/A" }}
+                </p>
+                <p class="mb-0">
+                    <strong>Inscrit:</strong> {{ membre.date_inscription|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Ajouter</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'creer_cotisation' membre.pk %}" class="btn btn-primary btn-sm w-100 mb-2">
+                    <i class="bi bi-receipt"></i> Cotisation
+                </a>
+                <a href="{% url 'creer_don' membre.pk %}" class="btn btn-success btn-sm w-100 mb-2">
+                    <i class="bi bi-gift"></i> Don
+                </a>
+                <a href="{% url 'generer_pdf_admin' membre.pk %}" class="btn btn-danger btn-sm w-100">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="col-md-8">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body stat-card">
+                        <div class="stat-value">{{ total_cotise|floatformat:0 }}</div>
+                        <div class="stat-label"><i class="bi bi-receipt"></i> Cotisations (FCFA)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body stat-card">
+                        <div class="stat-value">{{ solde|floatformat:0 }}</div>
+                        <div class="stat-label"><i class="bi bi-exclamation-circle"></i> Solde (FCFA)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progression -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Progression Cotisation</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-2">Objectif: {{ membre.categorie.montant_objectif|floatformat:0 }} FCFA</p>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar" role="progressbar" 
+                         style="width: {{ membre.get_pourcentage_progression }}%">
+                        {{ membre.get_pourcentage_progression|floatformat:1 }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique Cotisations -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-receipt"></i> Cotisations</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Référence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if cotisations %}
+                            {% for cot in cotisations %}
+                            <tr>
+                                <td>{{ cot.date_paiement|date:"d/m/Y" }}</td>
+                                <td>{{ cot.montant|floatformat:0 }} FCFA</td>
+                                <td>
+                                    {% if cot.statut == 'confirme' %}
+                                    <span class="badge bg-success">Confirmée</span>
+                                    {% elif cot.statut == 'attente' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Refusée</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ cot.reference_transaction|default:"--" }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">Aucune cotisation</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historique Dons -->
+        {% if dons %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gift"></i> Dons</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for don in dons %}
+                        <tr>
+                            <td>{{ don.date_paiement|date:"d/m/Y" }}</td>
+                            <td>{{ don.montant|floatformat:0 }} FCFA</td>
+                            <td>{{ don.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Historique Emprunts -->
+    </div>
+</div>
+{% endblock %}
